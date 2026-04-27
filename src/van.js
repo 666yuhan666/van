@@ -127,10 +127,11 @@ let updateDoms = () => {
       derive(l.f, l.s, l._dom), l._dom = _undefined
   } while (++iter < 100 && (derivedStatesArray = [...derivedStates]).length)
   let changedStatesArray = [...changedStates].filter(s => s.rawVal !== s._oldVal)
+  let stateSnapshots = changedStatesArray.map(s => ({state: s, rawVal: s.rawVal}))
   changedStates = _undefined
   for (let b of new Set(changedStatesArray.flatMap(s => s._bindings = keepConnected(s._bindings))))
     update(b._dom, bind(b.f, b._dom)), b._dom = _undefined
-  for (let s of changedStatesArray) s._oldVal = s.rawVal
+  for (let {state, rawVal} of stateSnapshots) state._oldVal = rawVal
 }
 
 export default {

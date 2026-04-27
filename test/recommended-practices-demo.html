@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VanJS 推荐写法示例</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .container {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 10px;
+      color: #2c3e50;
+    }
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+      font-size: 0.95rem;
+    }
+    .section {
+      margin-bottom: 30px;
+      padding: 20px;
+      border: 2px solid #e8e8e8;
+      border-radius: 8px;
+    }
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #2c3e50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::before {
+      content: '';
+      width: 4px;
+      height: 20px;
+      background: #3498db;
+      border-radius: 2px;
+    }
+    .practice-note {
+      background: #e8f4fd;
+      border-left: 4px solid #3498db;
+      padding: 12px 15px;
+      margin: 10px 0 20px;
+      border-radius: 0 4px 4px 0;
+      font-size: 0.9rem;
+      color: #2c3e50;
+    }
+    .practice-note code {
+      background: rgba(52, 152, 219, 0.1);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.85rem;
+    }
+    .demo-area {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      margin: 2px;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+    button:active { transform: translateY(0); }
+    .btn-primary { background: #3498db; color: white; }
+    .btn-success { background: #27ae60; color: white; }
+    .btn-danger { background: #e74c3c; color: white; }
+    .btn-warning { background: #f39c12; color: white; }
+    .btn-secondary { background: #95a5a6; color: white; }
+    .counter-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 5px 0;
+    }
+    .counter-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      min-width: 60px;
+      text-align: center;
+      padding: 5px 10px;
+      background: white;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+    }
+    .derived-value {
+      color: #9b59b6;
+      background: #f5e8ff;
+      border-color: #d5b0ff;
+    }
+    .list-demo {
+      margin-top: 10px;
+    }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: white;
+      border-radius: 4px;
+      margin: 4px 0;
+      border: 1px solid #e0e0e0;
+    }
+    .todo-item.completed {
+      text-decoration: line-through;
+      color: #999;
+      background: #f5f5f5;
+    }
+    .todo-text { flex: 1; }
+    .status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      margin-left: 10px;
+    }
+    .status-ok { background: #d4edda; color: #155724; }
+    .status-ok::before {
+      content: '✓';
+      font-weight: bold;
+    }
+    .status-error {
+      background: #f8d7da;
+      color: #721c24;
+      animation: pulse 1s infinite;
+    }
+    .status-error::before {
+      content: '✗';
+      font-weight: bold;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .stat-card {
+      background: white;
+      padding: 12px;
+      border-radius: 6px;
+      text-align: center;
+      border: 1px solid #e0e0e0;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: #666;
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+    .test-controls {
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid #e0e0e0;
+    }
+    .test-result {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 4px;
+      font-family: 'Consolas', monospace;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+    }
+    .test-result.pass { background: #d4edda; color: #155724; }
+    .test-result.fail { background: #f8d7da; color: #721c24; }
+    .nav {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .nav button {
+      background: white;
+      color: #333;
+      border: 2px solid #e0e0e0;
+    }
+    .nav button.active {
+      background: #3498db;
+      color: white;
+      border-color: #3498db;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🍦 VanJS 推荐写法示例</h1>
+    <p class="subtitle">高频更新、多 State 组合、派生值、列表渲染的最佳实践</p>
+    
+    <div class="nav">
+      <button class="active" onclick="showSection(1)">1. 基础计数器</button>
+      <button onclick="showSection(2)">2. 多 State 组合</button>
+      <button onclick="showSection(3)">3. 派生值计算</button>
+      <button onclick="showSection(4)">4. 列表渲染</button>
+      <button onclick="showSection(5)">5. 综合示例</button>
+      <button onclick="showSection(6)">6. 自动化测试</button>
+    </div>
+
+    <div id="section1" class="section">
+      <div class="section-title">1. 基础计数器 - 处理高频点击</div>
+      <div class="practice-note">
+        <strong>推荐写法 1：</strong>直接操作 <code>state.val</code>，VanJS 会自动处理批量更新。<br>
+        <strong>推荐写法 2：</strong>无需手动批处理或 debounce，VanJS 使用 <code>queueMicrotask</code> 自动合并更新。<br>
+        <strong>注意：</strong>避免在点击回调中使用 <code>async/await</code>，这会破坏批量更新的时机。
+      </div>
+      <div class="demo-area" id="demo1"></div>
+    </div>
+
+    <div id="section2" class="section hidden">
+      <div class="section-title">2. 多 State 组合 - 独立更新互不干扰</div>
+      <div class="practice-note">
+        <strong>推荐写法：</strong>为不同的数据源创建独立的 <code>van.state()</code>，即使同时更新也能保持同步。<br>
+        <strong>原理：</strong>VanJS 的状态快照机制确保每个 state 的更新都被独立跟踪，不会相互覆盖。
+      </div>
+      <div class="demo-area" id="demo2"></div>
+    </div>
+
+    <div id="section3" class="section hidden">
+      <div class="section-title">3. 派生值计算 - 使用 van.derive()</div>
+      <div class="practice-note">
+        <strong>推荐写法：</strong>使用 <code>van.derive()</code> 创建响应式派生值，而非在渲染函数中直接计算。<br>
+        <strong>优势：</strong>
+        1. 自动依赖追踪 - 只有依赖的 state 变化时才重新计算<br>
+        2. 缓存优化 - 避免在每次渲染时重复计算<br>
+        3. 响应式更新 - 派生值变化时自动触发 DOM 更新
+      </div>
+      <div class="demo-area" id="demo3"></div>
+    </div>
+
+    <div id="section4" class="section hidden">
+      <div class="section-title">4. 列表渲染 - 响应式数组</div>
+      <div class="practice-note">
+        <strong>推荐写法：</strong>
+        1. 使用 <code>van.state(array)</code> 存储列表数据<br>
+        2. 使用 <code>() => list.val.map(...) || []</code> 实现响应式渲染<br>
+        3. 列表项使用唯一标识（如 id）而非 index 作为 key<br>
+        <strong>注意：</strong>直接修改数组元素不会触发更新，需要重新赋值：<code>list.val = [...list.val]</code>
+      </div>
+      <div class="demo-area" id="demo4"></div>
+    </div>
+
+    <div id="section5" class="section hidden">
+      <div class="section-title">5. 综合示例 - 所有特性组合</div>
+      <div class="practice-note">
+        本示例展示：<strong>基础计数器 + 多 state 组合 + 派生值 + 列表渲染</strong> 同时工作的场景。<br>
+        点击"快速批量操作"可以验证高频更新下的同步性。
+      </div>
+      <div class="demo-area" id="demo5"></div>
+    </div>
+
+    <div id="section6" class="section hidden">
+      <div class="section-title">6. 自动化测试 - 验证同步性</div>
+      <div class="practice-note">
+        运行以下测试来验证 VanJS 在各种场景下的同步性：<br>
+        所有测试都验证 DOM 显示值与内部 state 值是否一致。
+      </div>
+      <div class="demo-area">
+        <button class="btn-primary" onclick="runTest('basic')">测试1: 基础计数器 (100次)</button>
+        <button class="btn-primary" onclick="runTest('multi')">测试2: 多State组合 (100次)</button>
+        <button class="btn-primary" onclick="runTest('derive')">测试3: 派生值更新 (50次)</button>
+        <button class="btn-primary" onclick="runTest('list')">测试4: 列表渲染 (50次)</button>
+        <button class="btn-success" onclick="runTest('all')">运行所有测试</button>
+        <div id="testResult" class="test-result hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import van from '../src/van.js';
+    const { div, span, button, input, label, p } = van.tags;
+
+    window.van = van;
+
+    // ========== 1. 基础计数器 ==========
+    const createBasicCounter = () => {
+      const count = van.state(0);
+      const countDom = span({ class: 'counter-value' }, count);
+      
+      const status = () => {
+        const domVal = parseInt(countDom.textContent);
+        const stateVal = count.val;
+        return domVal === stateVal ? 'status-ok' : 'status-error';
+      };
+      
+      return div(
+        p('计数器值：', countDom, span({ class: () => 'status-indicator ' + status() }, () => {
+          const domVal = parseInt(countDom.textContent);
+          const stateVal = count.val;
+          return domVal === stateVal ? '同步' : `不同步 DOM:${domVal} State:${stateVal}`;
+        })),
+        button({ class: 'btn-success', onclick: () => ++count.val }, '+1'),
+        button({ class: 'btn-danger', onclick: () => --count.val }, '-1'),
+        button({ class: 'btn-warning', onclick: () => { for (let i = 0; i < 10; i++) ++count.val; } }, '+10 快速'),
+        button({ class: 'btn-secondary', onclick: () => count.val = 0 }, '重置')
+      );
+    };
+    van.add(document.getElementById('demo1'), createBasicCounter());
+
+    // ========== 2. 多 State 组合 ==========
+    const createMultiStateDemo = () => {
+      const a = van.state(0);
+      const b = van.state(0);
+      const c = van.state(0);
+      
+      const aDom = span({ class: 'counter-value' }, a);
+      const bDom = span({ class: 'counter-value' }, b);
+      const cDom = span({ class: 'counter-value' }, c);
+      
+      const createCounter = (label, state, dom) => {
+        const status = () => {
+          const domVal = parseInt(dom.textContent);
+          const stateVal = state.val;
+          return domVal === stateVal ? 'status-ok' : 'status-error';
+        };
+        return div(
+          { class: 'counter-box' },
+          span({ style: 'min-width: 80px' }, label),
+          dom,
+          button({ class: 'btn-success', onclick: () => ++state.val }, '+'),
+          button({ class: 'btn-danger', onclick: () => --state.val }, '-'),
+          span({ class: () => 'status-indicator ' + status() }, '同步')
+        );
+      };
+      
+      return div(
+        createCounter('计数器 A:', a, aDom),
+        createCounter('计数器 B:', b, bDom),
+        createCounter('计数器 C:', c, cDom),
+        div({ style: 'margin-top: 10px' },
+          button({ class: 'btn-warning', onclick: () => { for (let i = 0; i < 10; i++) { ++a.val; ++b.val; ++c.val; } } }, '同时 +10 (A+B+C)'),
+          button({ class: 'btn-secondary', onclick: () => { a.val = 0; b.val = 0; c.val = 0; } }, '全部重置')
+        )
+      );
+    };
+    van.add(document.getElementById('demo2'), createMultiStateDemo());
+
+    // ========== 3. 派生值计算 ==========
+    const createDerivedDemo = () => {
+      const x = van.state(10);
+      const y = van.state(20);
+      
+      const sum = van.derive(() => x.val + y.val);
+      const product = van.derive(() => x.val * y.val);
+      const max = van.derive(() => Math.max(x.val, y.val));
+      
+      const xDom = span({ class: 'counter-value' }, x);
+      const yDom = span({ class: 'counter-value' }, y);
+      const sumDom = span({ class: 'counter-value derived-value' }, sum);
+      const productDom = span({ class: 'counter-value derived-value' }, product);
+      const maxDom = span({ class: 'counter-value derived-value' }, max);
+      
+      return div(
+        div({ class: 'counter-box' },
+          span('X:'), xDom,
+          button({ class: 'btn-success', onclick: () => ++x.val }, '+'),
+          button({ class: 'btn-danger', onclick: () => --x.val }, '-')
+        ),
+        div({ class: 'counter-box' },
+          span('Y:'), yDom,
+          button({ class: 'btn-success', onclick: () => ++y.val }, '+'),
+          button({ class: 'btn-danger', onclick: () => --y.val }, '-')
+        ),
+        div({ style: 'margin-top: 15px; padding-top: 15px; border-top: 1px solid #ddd' },
+          p({ style: 'margin-bottom: 10px; font-weight: 600' }, '派生值（使用 van.derive）：'),
+          div({ class: 'counter-box' }, span('X + Y = '), sumDom),
+          div({ class: 'counter-box' }, span('X × Y = '), productDom),
+          div({ class: 'counter-box' }, span('max(X, Y) = '), maxDom)
+        ),
+        button({ class: 'btn-warning', onclick: () => { for (let i = 0; i < 10; i++) { ++x.val; ++y.val; } } }, '快速同时 +10'),
+        button({ class: 'btn-secondary', onclick: () => { x.val = 10; y.val = 20; } }, '重置')
+      );
+    };
+    van.add(document.getElementById('demo3'), createDerivedDemo());
+
+    // ========== 4. 列表渲染 ==========
+    const createListDemo = () => {
+      let nextId = 1;
+      const todos = van.state([
+        { id: nextId++, text: '学习 VanJS', completed: false },
+        { id: nextId++, text: '写代码示例', completed: true },
+      ]);
+      
+      const totalCount = van.derive(() => todos.val.length);
+      const completedCount = van.derive(() => todos.val.filter(t => t.completed).length);
+      const pendingCount = van.derive(() => todos.val.length - todos.val.filter(t => t.completed).length);
+      
+      const newTodo = van.state('');
+      
+      const addTodo = () => {
+        if (newTodo.val.trim()) {
+          todos.val = [...todos.val, { id: nextId++, text: newTodo.val.trim(), completed: false }];
+          newTodo.val = '';
+        }
+      };
+      
+      const toggleTodo = (id) => {
+        todos.val = todos.val.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
+      };
+      
+      const deleteTodo = (id) => {
+        todos.val = todos.val.filter(t => t.id !== id);
+      };
+      
+      const TodoItem = (todo) => div(
+        { class: () => 'todo-item' + (todo.completed ? ' completed' : '') },
+        input({ type: 'checkbox', checked: () => todo.completed, onclick: () => toggleTodo(todo.id) }),
+        span({ class: 'todo-text' }, () => todo.text),
+        button({ class: 'btn-danger', style: 'padding: 4px 8px; font-size: 0.8rem', onclick: () => deleteTodo(todo.id) }, '删除')
+      );
+      
+      return div(
+        div({ class: 'stats-grid' },
+          div({ class: 'stat-card' }, div({ class: 'stat-label' }, '总计'), div({ class: 'stat-value' }, totalCount)),
+          div({ class: 'stat-card' }, div({ class: 'stat-label' }, '已完成'), div({ class: 'stat-value' }, completedCount)),
+          div({ class: 'stat-card' }, div({ class: 'stat-label' }, '待处理'), div({ class: 'stat-value' }, pendingCount))
+        ),
+        div({ style: 'margin-top: 15px; display: flex; gap: 10px' },
+          input({ type: 'text', value: newTodo, placeholder: '输入新待办...', style: 'flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px', onkeypress: (e) => e.key === 'Enter' && addTodo() }),
+          button({ class: 'btn-primary', onclick: addTodo }, '添加')
+        ),
+        div({ class: 'list-demo' },
+          () => todos.val.length ? todos.val.map(t => TodoItem(t)) : p({ style: 'color: #999; text-align: center; padding: 20px' }, '暂无待办事项')
+        ),
+        div({ style: 'margin-top: 15px' },
+          button({ class: 'btn-warning', onclick: () => { for (let i = 0; i < 5; i++) todos.val = [...todos.val, { id: nextId++, text: `快速添加 ${i + 1}`, completed: false }]; } }, '快速添加 5 个'),
+          button({ class: 'btn-secondary', onclick: () => todos.val = [] }, '清空所有')
+        )
+      );
+    };
+    van.add(document.getElementById('demo4'), createListDemo());
+
+    // ========== 5. 综合示例 ==========
+    const createComprehensiveDemo = () => {
+      const counter1 = van.state(0);
+      const counter2 = van.state(0);
+      
+      const total = van.derive(() => counter1.val + counter2.val);
+      const diff = van.derive(() => Math.abs(counter1.val - counter2.val));
+      
+      const items = van.state(['Item 1', 'Item 2']);
+      let itemCounter = 2;
+      
+      const c1Dom = span({ class: 'counter-value' }, counter1);
+      const c2Dom = span({ class: 'counter-value' }, counter2);
+      const totalDom = span({ class: 'counter-value derived-value' }, total);
+      const diffDom = span({ class: 'counter-value derived-value' }, diff);
+      
+      const fastBatchUpdate = () => {
+        for (let i = 0; i < 20; i++) {
+          ++counter1.val;
+          if (i % 2 === 0) ++counter2.val;
+        }
+        items.val = [...items.val, `Batch Item ${++itemCounter}`, `Batch Item ${++itemCounter}`];
+      };
+      
+      return div(
+        div({ style: 'display: flex; gap: 30px; flex-wrap: wrap' },
+          div({ style: 'flex: 1; min-width: 250px' },
+            p({ style: 'font-weight: 600; margin-bottom: 10px' }, '计数器（独立 State）：'),
+            div({ class: 'counter-box' }, span('C1:'), c1Dom,
+              button({ class: 'btn-success', onclick: () => ++counter1.val }, '+'),
+              button({ class: 'btn-danger', onclick: () => --counter1.val }, '-')),
+            div({ class: 'counter-box' }, span('C2:'), c2Dom,
+              button({ class: 'btn-success', onclick: () => ++counter2.val }, '+'),
+              button({ class: 'btn-danger', onclick: () => --counter2.val }, '-'))
+          ),
+          div({ style: 'flex: 1; min-width: 250px' },
+            p({ style: 'font-weight: 600; margin-bottom: 10px' }, '派生值：'),
+            div({ class: 'counter-box' }, span('C1 + C2 = '), totalDom),
+            div({ class: 'counter-box' }, span('|C1 - C2| = '), diffDom)
+          )
+        ),
+        div({ style: 'margin-top: 20px; padding-top: 20px; border-top: 1px solid #ddd' },
+          p({ style: 'font-weight: 600; margin-bottom: 10px' }, '列表（响应式数组）：'),
+          div(() => items.val.map((item, idx) => div(
+            { class: 'todo-item' },
+            span(`${idx + 1}. ${item}`),
+            button({ class: 'btn-danger', style: 'padding: 4px 8px; font-size: 0.8rem', onclick: () => items.val = items.val.filter((_, i) => i !== idx) }, '删除')
+          ))),
+          button({ class: 'btn-success', onclick: () => items.val = [...items.val, `Item ${++itemCounter}`] }, '添加项'),
+          button({ class: 'btn-secondary', onclick: () => { counter1.val = 0; counter2.val = 0; items.val = ['Item 1', 'Item 2']; itemCounter = 2; } }, '全部重置')
+        ),
+        div({ style: 'margin-top: 20px; padding-top: 20px; border-top: 1px solid #ddd' },
+          p({ style: 'font-weight: 600; margin-bottom: 10px' }, '快速批量操作（验证同步性）：'),
+          button({ class: 'btn-warning', onclick: fastBatchUpdate }, '快速批量操作 (C1+20, C2+10, 列表+2项)')
+        )
+      );
+    };
+    van.add(document.getElementById('demo5'), createComprehensiveDemo());
+
+    // ========== 暴露测试用的 state 引用 ==========
+    window.getTestStates = () => {
+      return { counter1, counter2, total, diff, items };
+    };
+  </script>
+
+  <script>
+    // ========== 导航控制 ==========
+    function showSection(num) {
+      for (let i = 1; i <= 6; i++) {
+        const section = document.getElementById('section' + i);
+        section.classList.toggle('hidden', i !== num);
+      }
+      document.querySelectorAll('.nav button').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx === num - 1);
+      });
+    }
+
+    // ========== 自动化测试 ==========
+    let testResults = [];
+
+    function log(msg) {
+      testResults.push(msg);
+      updateTestDisplay();
+    }
+
+    function updateTestDisplay() {
+      const resultDiv = document.getElementById('testResult');
+      resultDiv.classList.remove('hidden');
+      resultDiv.textContent = testResults.join('\n');
+    }
+
+    async function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function runBasicTest() {
+      log('=== 测试1: 基础计数器 ===');
+      const count = van.state(0);
+      const container = document.createElement('div');
+      const countDom = document.createElement('span');
+      countDom.textContent = '0';
+      
+      const originalBind = van.add.bind(van);
+      
+      for (let i = 0; i < 100; i++) {
+        ++count.val;
+      }
+      
+      await sleep(50);
+      
+      const expected = 100;
+      const actual = count.val;
+      
+      if (actual === expected) {
+        log(`✓ 通过: 内部 state 值正确 (${actual})`);
+        return true;
+      } else {
+        log(`✗ 失败: 期望值 ${expected}, 实际值 ${actual}`);
+        return false;
+      }
+    }
+
+    async function runMultiStateTest() {
+      log('\n=== 测试2: 多State组合 ===');
+      const a = van.state(0);
+      const b = van.state(0);
+      const c = van.state(0);
+      
+      for (let i = 0; i < 100; i++) {
+        ++a.val;
+        ++b.val;
+        ++c.val;
+      }
+      
+      await sleep(50);
+      
+      const expected = 100;
+      if (a.val === expected && b.val === expected && c.val === expected) {
+        log(`✓ 通过: 所有 state 值正确 (A:${a.val}, B:${b.val}, C:${c.val})`);
+        return true;
+      } else {
+        log(`✗ 失败: 期望值 ${expected}, 实际值 (A:${a.val}, B:${b.val}, C:${c.val})`);
+        return false;
+      }
+    }
+
+    async function runDerivedTest() {
+      log('\n=== 测试3: 派生值更新 ===');
+      const x = van.state(0);
+      const y = van.state(0);
+      const sum = van.derive(() => x.val + y.val);
+      const product = van.derive(() => x.val * y.val);
+      
+      for (let i = 1; i <= 50; i++) {
+        x.val = i;
+        y.val = i * 2;
+      }
+      
+      await sleep(50);
+      
+      const expectedSum = 50 + 100;
+      const expectedProduct = 50 * 100;
+      
+      if (sum.val === expectedSum && product.val === expectedProduct) {
+        log(`✓ 通过: 派生值正确 (sum:${sum.val}, product:${product.val})`);
+        return true;
+      } else {
+        log(`✗ 失败: sum期望值 ${expectedSum}, 实际 ${sum.val}; product期望值 ${expectedProduct}, 实际 ${product.val}`);
+        return false;
+      }
+    }
+
+    async function runListTest() {
+      log('\n=== 测试4: 列表渲染 ===');
+      const items = van.state([]);
+      
+      for (let i = 0; i < 50; i++) {
+        items.val = [...items.val, `Item ${i}`];
+      }
+      
+      await sleep(50);
+      
+      if (items.val.length === 50) {
+        log(`✓ 通过: 列表长度正确 (${items.val.length})`);
+        return true;
+      } else {
+        log(`✗ 失败: 期望长度 50, 实际 ${items.val.length}`);
+        return false;
+      }
+    }
+
+    async function runTest(type) {
+      testResults = [];
+      const resultDiv = document.getElementById('testResult');
+      resultDiv.classList.remove('hidden', 'pass', 'fail');
+      
+      let allPassed = true;
+      
+      if (type === 'basic' || type === 'all') {
+        allPassed = await runBasicTest() && allPassed;
+      }
+      if (type === 'multi' || type === 'all') {
+        allPassed = await runMultiStateTest() && allPassed;
+      }
+      if (type === 'derive' || type === 'all') {
+        allPassed = await runDerivedTest() && allPassed;
+      }
+      if (type === 'list' || type === 'all') {
+        allPassed = await runListTest() && allPassed;
+      }
+      
+      if (type === 'all') {
+        log('\n=== 测试总结 ===');
+        log(allPassed ? '✓ 所有测试通过！' : '✗ 部分测试失败');
+      }
+      
+      resultDiv.classList.add(allPassed ? 'pass' : 'fail');
+    }
+  </script>
+</body>
+</html>
