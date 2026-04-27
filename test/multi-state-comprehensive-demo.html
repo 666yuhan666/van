@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VanJS 多 state 综合示例</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      line-height: 1.6;
+      color: #333;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+      background-color: #f5f5f5;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #2c3e50;
+    }
+    .demo-section {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .demo-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #3498db;
+      color: #2c3e50;
+    }
+    .counter-container {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .counter-box {
+      flex: 1;
+      min-width: 200px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .counter-label {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 10px;
+    }
+    .counter-value {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin-bottom: 15px;
+      color: #2c3e50;
+    }
+    .counter-value.positive { color: #27ae60; }
+    .counter-value.negative { color: #e74c3c; }
+    .counter-value.derived { color: #9b59b6; }
+    .button-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+    button:active {
+      transform: translateY(0);
+    }
+    .btn-primary {
+      background: #3498db;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #2980b9;
+    }
+    .btn-success {
+      background: #27ae60;
+      color: white;
+    }
+    .btn-success:hover {
+      background: #219a52;
+    }
+    .btn-danger {
+      background: #e74c3c;
+      color: white;
+    }
+    .btn-danger:hover {
+      background: #c0392b;
+    }
+    .btn-warning {
+      background: #f39c12;
+      color: white;
+    }
+    .btn-warning:hover {
+      background: #d68910;
+    }
+    .btn-secondary {
+      background: #95a5a6;
+      color: white;
+    }
+    .btn-secondary:hover {
+      background: #7f8c8d;
+    }
+    .summary-box {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+    .summary-title {
+      font-size: 1.1rem;
+      margin-bottom: 10px;
+      opacity: 0.9;
+    }
+    .summary-value {
+      font-size: 2rem;
+      font-weight: bold;
+    }
+    .list-container {
+      margin-top: 15px;
+    }
+    .list-controls {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+    .list-controls input {
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      flex: 1;
+      min-width: 150px;
+    }
+    .todo-list {
+      list-style: none;
+    }
+    .todo-item {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      background: #f8f9fa;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+    .todo-item.completed {
+      opacity: 0.6;
+    }
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+    }
+    .todo-text {
+      flex: 1;
+    }
+    .sync-status {
+      display: flex;
+      gap: 20px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .sync-box {
+      flex: 1;
+      min-width: 200px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    .sync-label {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 5px;
+    }
+    .sync-value {
+      font-family: 'Courier New', monospace;
+      font-size: 1.1rem;
+      font-weight: bold;
+    }
+    .sync-status-indicator {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-left: 8px;
+    }
+    .sync-status-indicator.in-sync {
+      background: #27ae60;
+    }
+    .sync-status-indicator.out-of-sync {
+      background: #e74c3c;
+      animation: pulse 1s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .test-controls {
+      margin-top: 20px;
+      padding: 15px;
+      background: #fff3cd;
+      border-radius: 8px;
+      border: 1px solid #ffc107;
+    }
+    .test-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #856404;
+    }
+    .result-panel {
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    .result-panel.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    .result-panel.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    .log-panel {
+      margin-top: 15px;
+      padding: 15px;
+      background: #1e1e1e;
+      color: #d4d4d4;
+      border-radius: 8px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.85rem;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .log-entry {
+      margin-bottom: 5px;
+    }
+    .log-info { color: #4ec9b0; }
+    .log-success { color: #4fc3f7; }
+    .log-error { color: #f48771; }
+    .log-warning { color: #dcdcaa; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+    .stat-box {
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 0.8rem;
+      color: #666;
+      margin-bottom: 5px;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #2c3e50;
+    }
+  </style>
+</head>
+<body>
+  <h1>🍦 VanJS 多 state 综合示例</h1>
+  
+  <div class="demo-section">
+    <div class="demo-title">📊 多计数器与派生值</div>
+    <p style="margin-bottom: 15px; color: #666;">
+      这个示例展示了多个独立的 state，以及基于这些 state 计算的派生值。
+      尝试快速点击按钮，验证所有显示值是否保持同步。
+    </p>
+    
+    <div class="counter-container" id="counters-container"></div>
+    
+    <div class="summary-box" id="summary-box"></div>
+    
+    <div class="sync-status" id="sync-status"></div>
+  </div>
+  
+  <div class="demo-section">
+    <div class="demo-title">📝 待办事项列表</div>
+    <p style="margin-bottom: 15px; color: #666;">
+      这个示例展示了列表的响应式更新。列表数据存储在 state 中，
+      当列表变化时，DOM 会自动更新。同时展示了基于列表的派生值（统计信息）。
+    </p>
+    
+    <div class="list-container">
+      <div class="list-controls" id="list-controls"></div>
+      <ul class="todo-list" id="todo-list"></ul>
+    </div>
+    
+    <div class="stats-grid" id="stats-grid"></div>
+  </div>
+  
+  <div class="demo-section">
+    <div class="demo-title">🧪 自动化一致性测试</div>
+    <p style="margin-bottom: 15px; color: #666;">
+      运行自动化测试，验证在快速连续操作下，所有 state、派生值和 DOM 显示是否保持一致。
+    </p>
+    
+    <div class="test-controls">
+      <div class="test-title">测试控制</div>
+      <div class="button-group">
+        <button class="btn-primary" id="run-counter-test">运行计数器测试 (100次)</button>
+        <button class="btn-success" id="run-extreme-counter-test">运行极限测试 (1000次)</button>
+        <button class="btn-warning" id="run-list-test">运行列表测试</button>
+        <button class="btn-secondary" id="run-all-tests">运行所有测试</button>
+        <button class="btn-danger" id="reset-all">重置所有</button>
+      </div>
+    </div>
+    
+    <div class="result-panel" id="result-panel" style="display: none;"></div>
+    
+    <div class="log-panel" id="log-panel" style="display: none;">
+      <div class="log-entry log-info">等待测试开始...</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import van from '../src/van.js';
+    const {div, p, span, button, input, ul, li, label, input: checkbox} = van.tags;
+
+    // ============================================
+    // 1. 多计数器与派生值示例
+    // ============================================
+    
+    // 多个独立的 state
+    const counterA = van.state(0);
+    const counterB = van.state(0);
+    const counterC = van.state(0);
+    
+    // 派生值
+    const total = van.derive(() => counterA.val + counterB.val + counterC.val);
+    const average = van.derive(() => (counterA.val + counterB.val + counterC.val) / 3);
+    const maxCount = van.derive(() => Math.max(counterA.val, counterB.val, counterC.val));
+    const minCount = van.derive(() => Math.min(counterA.val, counterB.val, counterC.val));
+    
+    // 用于同步验证的内部状态
+    const internalState = {
+      counterA: 0,
+      counterB: 0,
+      counterC: 0
+    };
+
+    // 计数器组件
+    const Counter = (label, counter, colorClass) => {
+      const increment = () => {
+        ++counter.val;
+        if (counter === counterA) internalState.counterA++;
+        else if (counter === counterB) internalState.counterB++;
+        else internalState.counterC++;
+      };
+      
+      const decrement = () => {
+        --counter.val;
+        if (counter === counterA) internalState.counterA--;
+        else if (counter === counterB) internalState.counterB--;
+        else internalState.counterC--;
+      };
+      
+      const rapidIncrement = () => {
+        for (let i = 0; i < 10; i++) {
+          increment();
+        }
+      };
+
+      return div({class: 'counter-box'},
+        p({class: 'counter-label'}, label),
+        span({
+          class: () => `counter-value ${counter.val > 0 ? 'positive' : counter.val < 0 ? 'negative' : ''}`
+        }, counter),
+        div({class: 'button-group'},
+          button({class: 'btn-success', onclick: increment}, '+1'),
+          button({class: 'btn-danger', onclick: decrement}, '-1'),
+          button({class: 'btn-primary', onclick: rapidIncrement}, '+10 (快速)')
+        )
+      );
+    };
+
+    // 渲染计数器
+    van.add(document.getElementById('counters-container'),
+      Counter('计数器 A', counterA, 'primary'),
+      Counter('计数器 B', counterB, 'success'),
+      Counter('计数器 C', counterC, 'warning')
+    );
+
+    // 汇总信息
+    van.add(document.getElementById('summary-box'),
+      p({class: 'summary-title'}, '总计数 (A + B + C)'),
+      p({class: 'summary-value'}, total),
+      p({style: 'margin-top: 15px; font-size: 0.9rem; opacity: 0.8;'},
+        '平均值: ', span({class: 'counter-value derived', style: 'font-size: 1.2rem;'}, () => average.val.toFixed(2)),
+        ' | 最大值: ', span({class: 'counter-value derived', style: 'font-size: 1.2rem;'}, maxCount),
+        ' | 最小值: ', span({class: 'counter-value derived', style: 'font-size: 1.2rem;'}, minCount)
+      )
+    );
+
+    // 同步状态显示
+    const SyncBox = (label, domValue, actualValue, checkFn) => {
+      const isInSync = () => checkFn();
+      return div({class: 'sync-box'},
+        p({class: 'sync-label'}, label),
+        p(
+          span({class: 'sync-value'}, domValue),
+          span({
+            class: () => `sync-status-indicator ${isInSync() ? 'in-sync' : 'out-of-sync'}`
+          }),
+          span({style: 'font-size: 0.8rem; margin-left: 5px;'}, 
+            () => isInSync() ? '✓ 同步' : '✗ 不同步'
+          )
+        )
+      );
+    };
+
+    van.add(document.getElementById('sync-status'),
+      SyncBox(
+        '计数器 A (DOM vs 内部)',
+        () => document.querySelector('#counters-container .counter-box:nth-child(1) .counter-value')?.textContent || '0',
+        () => internalState.counterA,
+        () => {
+          const domEl = document.querySelector('#counters-container .counter-box:nth-child(1) .counter-value');
+          const domVal = domEl ? parseInt(domEl.textContent) : 0;
+          return domVal === counterA.val && counterA.val === internalState.counterA;
+        }
+      ),
+      SyncBox(
+        '计数器 B (DOM vs 内部)',
+        () => document.querySelector('#counters-container .counter-box:nth-child(2) .counter-value')?.textContent || '0',
+        () => internalState.counterB,
+        () => {
+          const domEl = document.querySelector('#counters-container .counter-box:nth-child(2) .counter-value');
+          const domVal = domEl ? parseInt(domEl.textContent) : 0;
+          return domVal === counterB.val && counterB.val === internalState.counterB;
+        }
+      ),
+      SyncBox(
+        '计数器 C (DOM vs 内部)',
+        () => document.querySelector('#counters-container .counter-box:nth-child(3) .counter-value')?.textContent || '0',
+        () => internalState.counterC,
+        () => {
+          const domEl = document.querySelector('#counters-container .counter-box:nth-child(3) .counter-value');
+          const domVal = domEl ? parseInt(domEl.textContent) : 0;
+          return domVal === counterC.val && counterC.val === internalState.counterC;
+        }
+      ),
+      SyncBox(
+        '总计数 (派生值验证)',
+        () => total.val,
+        () => counterA.val + counterB.val + counterC.val,
+        () => total.val === counterA.val + counterB.val + counterC.val
+      )
+    );
+
+    // ============================================
+    // 2. 待办事项列表示例
+    // ============================================
+    
+    const todoItems = van.state([]);
+    let nextTodoId = 1;
+
+    // 添加待办
+    const addTodo = (text) => {
+      if (text.trim()) {
+        todoItems.val = [...todoItems.val, {
+          id: nextTodoId++,
+          text: text.trim(),
+          completed: false
+        }];
+      }
+    };
+
+    // 切换完成状态
+    const toggleTodo = (id) => {
+      todoItems.val = todoItems.val.map(item => 
+        item.id === id ? {...item, completed: !item.completed} : item
+      );
+    };
+
+    // 删除待办
+    const deleteTodo = (id) => {
+      todoItems.val = todoItems.val.filter(item => item.id !== id);
+    };
+
+    // 派生的统计信息
+    const totalTodos = van.derive(() => todoItems.val.length);
+    const completedTodos = van.derive(() => todoItems.val.filter(item => item.completed).length);
+    const pendingTodos = van.derive(() => totalTodos.val - completedTodos.val);
+    const completionRate = van.derive(() => 
+      totalTodos.val > 0 ? (completedTodos.val / totalTodos.val * 100).toFixed(1) : '0'
+    );
+
+    // 列表控制
+    van.add(document.getElementById('list-controls'),
+      input({
+        type: 'text',
+        placeholder: '输入待办事项，按回车添加...',
+        id: 'todo-input',
+        onkeypress: (e) => {
+          if (e.key === 'Enter') {
+            addTodo(e.target.value);
+            e.target.value = '';
+          }
+        }
+      }),
+      button({
+        class: 'btn-primary',
+        onclick: () => {
+          const input = document.getElementById('todo-input');
+          addTodo(input.value);
+          input.value = '';
+        }
+      }, '添加'),
+      button({
+        class: 'btn-warning',
+        onclick: () => {
+          // 快速添加多个待办
+          for (let i = 0; i < 5; i++) {
+            addTodo(`快速添加的待办 ${Date.now() + i}`);
+          }
+        }
+      }, '快速添加5个'),
+      button({
+        class: 'btn-danger',
+        onclick: () => {
+          todoItems.val = [];
+        }
+      }, '清空所有')
+    );
+
+    // 待办列表
+    const TodoItem = (item) => li({
+        class: () => `todo-item ${item.completed ? 'completed' : ''}`
+      },
+      checkbox({
+        type: 'checkbox',
+        checked: item.completed,
+        onchange: () => toggleTodo(item.id)
+      }),
+      span({class: 'todo-text'}, item.text),
+      button({
+        class: 'btn-danger',
+        style: 'padding: 4px 8px; font-size: 0.8rem;',
+        onclick: () => deleteTodo(item.id)
+      }, '删除')
+    );
+
+    van.add(document.getElementById('todo-list'),
+      () => todoItems.val.length === 0 
+        ? li({style: 'text-align: center; padding: 20px; color: #999;'}, '暂无待办事项')
+        : todoItems.val.map(item => TodoItem(item))
+    );
+
+    // 统计信息
+    van.add(document.getElementById('stats-grid'),
+      div({class: 'stat-box'},
+        p({class: 'stat-label'}, '总待办数'),
+        p({class: 'stat-value'}, totalTodos)
+      ),
+      div({class: 'stat-box'},
+        p({class: 'stat-label'}, '已完成'),
+        p({class: 'stat-value', style: 'color: #27ae60;'}, completedTodos)
+      ),
+      div({class: 'stat-box'},
+        p({class: 'stat-label'}, '待处理'),
+        p({class: 'stat-value', style: 'color: #e74c3c;'}, pendingTodos)
+      ),
+      div({class: 'stat-box'},
+        p({class: 'stat-label'}, '完成率'),
+        p({class: 'stat-value', style: 'color: #9b59b6;'}, () => completionRate.val + '%')
+      )
+    );
+
+    // ============================================
+    // 3. 自动化测试
+    // ============================================
+    
+    let testLogs = [];
+    
+    const log = (message, type = 'info') => {
+      const timestamp = new Date().toLocaleTimeString();
+      const formattedMessage = `[${timestamp}] ${message}`;
+      testLogs.push({message: formattedMessage, type});
+      
+      const logPanel = document.getElementById('log-panel');
+      logPanel.style.display = 'block';
+      
+      const className = {
+        info: 'log-info',
+        success: 'log-success',
+        error: 'log-error',
+        warning: 'log-warning'
+      }[type] || 'log-info';
+      
+      logPanel.innerHTML += `<div class="log-entry ${className}">${formattedMessage}</div>`;
+      logPanel.scrollTop = logPanel.scrollHeight;
+    };
+
+    const clearLogs = () => {
+      testLogs = [];
+      const logPanel = document.getElementById('log-panel');
+      logPanel.innerHTML = '<div class="log-entry log-info">等待测试开始...</div>';
+      logPanel.style.display = 'none';
+      
+      const resultPanel = document.getElementById('result-panel');
+      resultPanel.style.display = 'none';
+    };
+
+    const showResult = (success, message) => {
+      const resultPanel = document.getElementById('result-panel');
+      resultPanel.className = `result-panel ${success ? 'success' : 'error'}`;
+      resultPanel.innerHTML = message;
+      resultPanel.style.display = 'block';
+    };
+
+    const waitForUpdates = async () => {
+      // 等待微任务和 DOM 更新完成
+      await new Promise(resolve => setTimeout(resolve, 50));
+    };
+
+    const checkAllCountersInSync = () => {
+      // 检查所有计数器是否同步
+      const getDomCounter = (index) => {
+        const selector = `#counters-container .counter-box:nth-child(${index}) .counter-value`;
+        const el = document.querySelector(selector);
+        return el ? parseInt(el.textContent) : NaN;
+      };
+
+      const domA = getDomCounter(1);
+      const domB = getDomCounter(2);
+      const domC = getDomCounter(3);
+
+      const checks = [
+        { name: '计数器 A', dom: domA, state: counterA.val, internal: internalState.counterA },
+        { name: '计数器 B', dom: domB, state: counterB.val, internal: internalState.counterB },
+        { name: '计数器 C', dom: domC, state: counterC.val, internal: internalState.counterC },
+        { name: '总计数', dom: total.val, state: counterA.val + counterB.val + counterC.val, internal: null }
+      ];
+
+      const failures = checks.filter(c => 
+        (c.internal !== null && (c.dom !== c.state || c.state !== c.internal)) ||
+        (c.internal === null && c.dom !== c.state)
+      );
+
+      return { allInSync: failures.length === 0, failures, checks };
+    };
+
+    const runCounterTest = async (iterations, testName) => {
+      log(`开始 ${testName}...`, 'info');
+      
+      // 重置计数器
+      counterA.val = 0;
+      counterB.val = 0;
+      counterC.val = 0;
+      internalState.counterA = 0;
+      internalState.counterB = 0;
+      internalState.counterC = 0;
+      
+      await waitForUpdates();
+      
+      // 初始检查
+      let syncCheck = checkAllCountersInSync();
+      if (!syncCheck.allInSync) {
+        log('初始状态不同步！', 'error');
+        return false;
+      }
+      log('初始状态同步 ✓', 'success');
+      
+      // 快速连续更新
+      log(`执行 ${iterations} 次快速更新...`, 'info');
+      
+      for (let i = 0; i < iterations; i++) {
+        // 随机选择一个计数器更新
+        const choice = Math.random();
+        if (choice < 0.33) {
+          ++counterA.val;
+          internalState.counterA++;
+        } else if (choice < 0.66) {
+          ++counterB.val;
+          internalState.counterB++;
+        } else {
+          ++counterC.val;
+          internalState.counterC++;
+        }
+        
+        // 每 100 次检查一次同步状态
+        if (i % 100 === 99) {
+          await waitForUpdates();
+          syncCheck = checkAllCountersInSync();
+          if (!syncCheck.allInSync) {
+            log(`第 ${i + 1} 次更新后不同步！`, 'error');
+            syncCheck.failures.forEach(f => {
+              log(`  ${f.name}: DOM=${f.dom}, State=${f.state}, Internal=${f.internal}`, 'error');
+            });
+            return false;
+          }
+          log(`  完成 ${i + 1} 次，状态同步 ✓`, 'info');
+        }
+      }
+      
+      // 最终检查
+      await waitForUpdates();
+      syncCheck = checkAllCountersInSync();
+      
+      if (syncCheck.allInSync) {
+        log(`${testName} 完成！所有状态同步 ✓`, 'success');
+        log(`  最终状态: A=${counterA.val}, B=${counterB.val}, C=${counterC.val}`, 'success');
+        log(`  总计数: ${total.val}, 验证: ${counterA.val + counterB.val + counterC.val}`, 'success');
+        return true;
+      } else {
+        log(`${testName} 失败！状态不同步`, 'error');
+        syncCheck.failures.forEach(f => {
+          log(`  ${f.name}: DOM=${f.dom}, State=${f.state}, Internal=${f.internal}`, 'error');
+        });
+        return false;
+      }
+    };
+
+    const runListTest = async () => {
+      log('开始列表测试...', 'info');
+      
+      // 重置列表
+      todoItems.val = [];
+      nextTodoId = 1;
+      
+      await waitForUpdates();
+      
+      // 检查初始状态
+      const getListItemCount = () => document.querySelectorAll('#todo-list li').length;
+      
+      if (getListItemCount() !== 1 || totalTodos.val !== 0) {
+        log('初始列表状态不正确！', 'error');
+        return false;
+      }
+      log('初始列表状态正确 ✓', 'success');
+      
+      // 快速添加多个项
+      log('快速添加 20 个待办事项...', 'info');
+      
+      for (let i = 0; i < 20; i++) {
+        addTodo(`测试待办 ${i + 1}`);
+      }
+      
+      await waitForUpdates();
+      
+      if (totalTodos.val !== 20 || getListItemCount() !== 20) {
+        log(`添加后状态不同步！State=${totalTodos.val}, DOM=${getListItemCount()}`, 'error');
+        return false;
+      }
+      log('添加后状态同步 ✓', 'success');
+      
+      // 快速切换完成状态
+      log('快速切换完成状态...', 'info');
+      
+      for (let i = 0; i < 10; i++) {
+        // 切换第一个未完成的项
+        const firstPending = todoItems.val.find(item => !item.completed);
+        if (firstPending) {
+          toggleTodo(firstPending.id);
+        }
+      }
+      
+      await waitForUpdates();
+      
+      if (completedTodos.val !== 10) {
+        log(`切换后状态不同步！已完成=${completedTodos.val}, 期望=10`, 'error');
+        return false;
+      }
+      log('切换后状态同步 ✓', 'success');
+      
+      // 快速删除项
+      log('快速删除 10 个待办事项...', 'info');
+      
+      for (let i = 0; i < 10; i++) {
+        if (todoItems.val.length > 0) {
+          deleteTodo(todoItems.val[0].id);
+        }
+      }
+      
+      await waitForUpdates();
+      
+      if (totalTodos.val !== 10) {
+        log(`删除后状态不同步！State=${totalTodos.val}, DOM=${getListItemCount()}`, 'error');
+        return false;
+      }
+      log('删除后状态同步 ✓', 'success');
+      
+      log('列表测试完成！所有状态同步 ✓', 'success');
+      return true;
+    };
+
+    const runAllTests = async () => {
+      clearLogs();
+      log('开始运行所有测试...', 'info');
+      
+      const results = [];
+      
+      results.push(await runCounterTest(100, '计数器测试 (100次)'));
+      results.push(await runCounterTest(1000, '极限计数器测试 (1000次)'));
+      results.push(await runListTest());
+      
+      const allPassed = results.every(r => r);
+      
+      if (allPassed) {
+        showResult(true, `<strong>✓ 所有测试通过！</strong><br>共运行 ${results.length} 个测试，全部通过。<br>VanJS 在快速连续操作下能够保持所有 state、派生值和 DOM 显示的一致性。`);
+      } else {
+        const failedCount = results.filter(r => !r).length;
+        showResult(false, `<strong>✗ 部分测试失败！</strong><br>共运行 ${results.length} 个测试，${failedCount} 个失败。<br>请查看日志了解详细信息。`);
+      }
+    };
+
+    // 绑定测试按钮
+    document.getElementById('run-counter-test').onclick = async () => {
+      clearLogs();
+      const success = await runCounterTest(100, '计数器测试 (100次)');
+      showResult(success, success 
+        ? '<strong>✓ 测试通过！</strong><br>计数器在 100 次快速更新后保持同步。'
+        : '<strong>✗ 测试失败！</strong><br>请查看日志了解详细信息。'
+      );
+    };
+
+    document.getElementById('run-extreme-counter-test').onclick = async () => {
+      clearLogs();
+      const success = await runCounterTest(1000, '极限计数器测试 (1000次)');
+      showResult(success, success 
+        ? '<strong>✓ 极限测试通过！</strong><br>计数器在 1000 次快速更新后保持同步。<br>这证明了 VanJS 在高频更新场景下的可靠性。'
+        : '<strong>✗ 极限测试失败！</strong><br>请查看日志了解详细信息。'
+      );
+    };
+
+    document.getElementById('run-list-test').onclick = async () => {
+      clearLogs();
+      const success = await runListTest();
+      showResult(success, success 
+        ? '<strong>✓ 列表测试通过！</strong><br>列表在快速添加、切换、删除操作后保持同步。'
+        : '<strong>✗ 列表测试失败！</strong><br>请查看日志了解详细信息。'
+      );
+    };
+
+    document.getElementById('run-all-tests').onclick = runAllTests;
+
+    document.getElementById('reset-all').onclick = () => {
+      clearLogs();
+      counterA.val = 0;
+      counterB.val = 0;
+      counterC.val = 0;
+      internalState.counterA = 0;
+      internalState.counterB = 0;
+      internalState.counterC = 0;
+      todoItems.val = [];
+      nextTodoId = 1;
+    };
+
+    // 添加一些初始待办事项
+    addTodo('学习 VanJS 响应式编程');
+    addTodo('创建多 state 示例');
+    addTodo('验证快速更新一致性');
+  </script>
+</body>
+</html>
